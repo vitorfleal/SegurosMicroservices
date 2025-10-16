@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>PropostaService.Infra.RabbitMQ</AssemblyName>
+    <RootNamespace>PropostaService.Infra.RabbitMQ</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="RabbitMQ.Client" Version="6.8.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\core\PropostaService.Domain\PropostaService.Domain.csproj" />
+    <ProjectReference Include="..\..\..\core\PropostaService.Application\PropostaService.Application.csproj" />
+    <ProjectReference Include="..\PropostaService.Infra.Messaging\PropostaService.Infra.Messaging.csproj" />
+  </ItemGroup>
+
+</Project>

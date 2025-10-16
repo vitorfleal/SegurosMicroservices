@@ -1,0 +1,83 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{1505494E-5D8C-4E3D-8CED-7FBA473BDB75}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "core", "core", "{66FE7DF5-B175-4EF8-A90E-CC639118CA7A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PropostaService.Domain", "src\core\PropostaService.Domain\PropostaService.Domain.csproj", "{59B49B4C-3487-44ED-9380-197CD2DDF11E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PropostaService.Application", "src\core\PropostaService.Application\PropostaService.Application.csproj", "{6F0CB62B-C8F3-46BE-9195-ACC76D4AFA8A}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "adapters", "adapters", "{151990D4-5D01-4709-A36F-EA015840E204}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "primary", "primary", "{49DC6F96-1B1E-4BD5-B614-BA34FB9EFBCC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PropostaService.API", "src\adapters\primary\PropostaService.API\PropostaService.API.csproj", "{BA4E616D-A5D0-416B-8A87-A105C61C2077}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "secondary", "secondary", "{E4EA1AAE-B526-4D17-A756-510F9E22BAF9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PropostaService.Infra.Data", "src\adapters\secondary\PropostaService.Infra.Data\PropostaService.Infra.Data.csproj", "{33C0BAC7-469F-4773-93AF-24529BEFA654}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PropostaService.Infra.IOC", "src\adapters\secondary\PropostaService.Infra.IOC\PropostaService.Infra.IOC.csproj", "{70B9F469-A78F-479C-932F-31AD56875F74}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{D83A21E1-1702-43AD-8008-1122BFD65249}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PropostaService.Domain.Tests", "tests\PropostaService.Domain.Tests\PropostaService.Domain.Tests.csproj", "{78EFD18A-F462-42E8-B2C2-A463321FE196}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PropostaService.Application.Tests", "tests\PropostaService.Application.Tests\PropostaService.Application.Tests.csproj", "{B1DE215F-A814-48E4-A21E-095B5607AF94}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{59B49B4C-3487-44ED-9380-197CD2DDF11E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{59B49B4C-3487-44ED-9380-197CD2DDF11E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{59B49B4C-3487-44ED-9380-197CD2DDF11E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{59B49B4C-3487-44ED-9380-197CD2DDF11E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6F0CB62B-C8F3-46BE-9195-ACC76D4AFA8A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6F0CB62B-C8F3-46BE-9195-ACC76D4AFA8A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6F0CB62B-C8F3-46BE-9195-ACC76D4AFA8A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6F0CB62B-C8F3-46BE-9195-ACC76D4AFA8A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BA4E616D-A5D0-416B-8A87-A105C61C2077}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BA4E616D-A5D0-416B-8A87-A105C61C2077}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BA4E616D-A5D0-416B-8A87-A105C61C2077}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BA4E616D-A5D0-416B-8A87-A105C61C2077}.Release|Any CPU.Build.0 = Release|Any CPU
+		{33C0BAC7-469F-4773-93AF-24529BEFA654}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{33C0BAC7-469F-4773-93AF-24529BEFA654}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{33C0BAC7-469F-4773-93AF-24529BEFA654}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{33C0BAC7-469F-4773-93AF-24529BEFA654}.Release|Any CPU.Build.0 = Release|Any CPU
+		{70B9F469-A78F-479C-932F-31AD56875F74}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{70B9F469-A78F-479C-932F-31AD56875F74}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{70B9F469-A78F-479C-932F-31AD56875F74}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{70B9F469-A78F-479C-932F-31AD56875F74}.Release|Any CPU.Build.0 = Release|Any CPU
+		{78EFD18A-F462-42E8-B2C2-A463321FE196}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{78EFD18A-F462-42E8-B2C2-A463321FE196}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{78EFD18A-F462-42E8-B2C2-A463321FE196}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{78EFD18A-F462-42E8-B2C2-A463321FE196}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B1DE215F-A814-48E4-A21E-095B5607AF94}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B1DE215F-A814-48E4-A21E-095B5607AF94}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B1DE215F-A814-48E4-A21E-095B5607AF94}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B1DE215F-A814-48E4-A21E-095B5607AF94}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{66FE7DF5-B175-4EF8-A90E-CC639118CA7A} = {1505494E-5D8C-4E3D-8CED-7FBA473BDB75}
+		{59B49B4C-3487-44ED-9380-197CD2DDF11E} = {66FE7DF5-B175-4EF8-A90E-CC639118CA7A}
+		{6F0CB62B-C8F3-46BE-9195-ACC76D4AFA8A} = {66FE7DF5-B175-4EF8-A90E-CC639118CA7A}
+		{151990D4-5D01-4709-A36F-EA015840E204} = {1505494E-5D8C-4E3D-8CED-7FBA473BDB75}
+		{49DC6F96-1B1E-4BD5-B614-BA34FB9EFBCC} = {151990D4-5D01-4709-A36F-EA015840E204}
+		{BA4E616D-A5D0-416B-8A87-A105C61C2077} = {49DC6F96-1B1E-4BD5-B614-BA34FB9EFBCC}
+		{E4EA1AAE-B526-4D17-A756-510F9E22BAF9} = {151990D4-5D01-4709-A36F-EA015840E204}
+		{33C0BAC7-469F-4773-93AF-24529BEFA654} = {E4EA1AAE-B526-4D17-A756-510F9E22BAF9}
+		{70B9F469-A78F-479C-932F-31AD56875F74} = {E4EA1AAE-B526-4D17-A756-510F9E22BAF9}
+		{78EFD18A-F462-42E8-B2C2-A463321FE196} = {D83A21E1-1702-43AD-8008-1122BFD65249}
+		{B1DE215F-A814-48E4-A21E-095B5607AF94} = {D83A21E1-1702-43AD-8008-1122BFD65249}
+	EndGlobalSection
+EndGlobal

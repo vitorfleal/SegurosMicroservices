@@ -1,0 +1,106 @@
+services:
+  # SQL Server Database
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: seguros-sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=Seguros@123
+      - MSSQL_PID=Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - seguros-network
+
+  # RabbitMQ Message Broker
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: seguros-rabbitmq
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=admin123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - seguros-network
+
+  # Migrations
+  migrations:
+    container_name: seguros-migrations
+    build:
+      context: .
+      dockerfile: Dockerfile.migrations
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=SegurosMicroservicesDb;User Id=sa;Password=Seguros@123;TrustServerCertificate=true;
+    depends_on:
+      - sqlserver
+    networks:
+      - seguros-network
+    restart: "no"
+
+  # PropostaService
+  proposta-service:
+    build:
+      context: ./PropostaService
+      dockerfile: Dockerfile
+    container_name: proposta-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=SegurosMicroservicesDb;User Id=sa;Password=Seguros@123;TrustServerCertificate=true;
+      - ASPNETCORE_URLS=http://+:80
+      - RabbitMQ__HostName=rabbitmq
+      - RabbitMQ__Port=5672
+      - RabbitMQ__UserName=admin
+      - RabbitMQ__Password=admin123
+    ports:
+      - "5001:80"
+    depends_on:
+      - migrations
+      - rabbitmq
+    networks:
+      - seguros-network
+    healthcheck:
+      test: ["CMD", "dotnet", "--info"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ContratacaoService
+  contratacao-service:
+    build:
+      context: ./ContratacaoService
+      dockerfile: Dockerfile
+    container_name: contratacao-service
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=SegurosMicroservicesDb;User Id=sa;Password=Seguros@123;TrustServerCertificate=true;
+      - ASPNETCORE_URLS=http://+:80
+      - RabbitMQ__HostName=rabbitmq
+      - RabbitMQ__Port=5672
+      - RabbitMQ__UserName=admin
+      - RabbitMQ__Password=admin123
+    ports:
+      - "5002:80"
+    depends_on:
+      - migrations
+      - rabbitmq
+    networks:
+      - seguros-network
+    healthcheck:
+      test: ["CMD", "dotnet", "--info"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  sqlserver_data:
+  rabbitmq_data:
+
+networks:
+  seguros-network:
+    driver: bridge

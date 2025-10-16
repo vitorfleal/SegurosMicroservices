@@ -1,0 +1,83 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{F6707FDB-5297-4439-9B80-A2393AD82F73}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "core", "core", "{1ACC827D-9C2B-437A-BC42-7F53783C7A1D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ContratacaoService.Domain", "src\core\ContratacaoService.Domain\ContratacaoService.Domain.csproj", "{A2C6CA2A-3CC3-40CF-8041-DFC88EB80740}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ContratacaoService.Application", "src\core\ContratacaoService.Application\ContratacaoService.Application.csproj", "{481C3FE5-64ED-4588-B805-6EE67EBD05A3}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "adapters", "adapters", "{0473F7A1-1F9E-4A5E-BFD3-7157A7F74FF0}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "primary", "primary", "{6ECFF7CC-5A92-4F2F-98D6-27484FE2DAC0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ContratacaoService.API", "src\adapters\primary\ContratacaoService.API\ContratacaoService.API.csproj", "{90D56965-3A48-42F0-8235-7B170889A9EB}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "secondary", "secondary", "{8FDC4E1B-344A-4037-B398-D9DF5F5955C8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ContratacaoService.Infra.Data", "src\adapters\secondary\ContratacaoService.Infra.Data\ContratacaoService.Infra.Data.csproj", "{134C0DEA-90BC-4B9A-A976-156E9F0E365C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ContratacaoService.Infra.IOC", "src\adapters\secondary\ContratacaoService.Infra.IOC\ContratacaoService.Infra.IOC.csproj", "{C1378763-E790-4675-B087-B2332E6A4240}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{5C2DDC4C-FE4C-4739-BAB8-196E7CE19CB3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ContratacaoService.Domain.Tests", "tests\ContratacaoService.Domain.Tests\ContratacaoService.Domain.Tests.csproj", "{049C662D-7D7E-4607-8CF3-5B6125F4C6BC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ContratacaoService.Application.Tests", "tests\ContratacaoService.Application.Tests\ContratacaoService.Application.Tests.csproj", "{01917F45-2996-4E34-86D9-1908D14ED4E6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A2C6CA2A-3CC3-40CF-8041-DFC88EB80740}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A2C6CA2A-3CC3-40CF-8041-DFC88EB80740}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A2C6CA2A-3CC3-40CF-8041-DFC88EB80740}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A2C6CA2A-3CC3-40CF-8041-DFC88EB80740}.Release|Any CPU.Build.0 = Release|Any CPU
+		{481C3FE5-64ED-4588-B805-6EE67EBD05A3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{481C3FE5-64ED-4588-B805-6EE67EBD05A3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{481C3FE5-64ED-4588-B805-6EE67EBD05A3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{481C3FE5-64ED-4588-B805-6EE67EBD05A3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{90D56965-3A48-42F0-8235-7B170889A9EB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{90D56965-3A48-42F0-8235-7B170889A9EB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{90D56965-3A48-42F0-8235-7B170889A9EB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{90D56965-3A48-42F0-8235-7B170889A9EB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{134C0DEA-90BC-4B9A-A976-156E9F0E365C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{134C0DEA-90BC-4B9A-A976-156E9F0E365C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{134C0DEA-90BC-4B9A-A976-156E9F0E365C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{134C0DEA-90BC-4B9A-A976-156E9F0E365C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C1378763-E790-4675-B087-B2332E6A4240}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C1378763-E790-4675-B087-B2332E6A4240}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C1378763-E790-4675-B087-B2332E6A4240}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C1378763-E790-4675-B087-B2332E6A4240}.Release|Any CPU.Build.0 = Release|Any CPU
+		{049C662D-7D7E-4607-8CF3-5B6125F4C6BC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{049C662D-7D7E-4607-8CF3-5B6125F4C6BC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{049C662D-7D7E-4607-8CF3-5B6125F4C6BC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{049C662D-7D7E-4607-8CF3-5B6125F4C6BC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{01917F45-2996-4E34-86D9-1908D14ED4E6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{01917F45-2996-4E34-86D9-1908D14ED4E6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{01917F45-2996-4E34-86D9-1908D14ED4E6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{01917F45-2996-4E34-86D9-1908D14ED4E6}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{1ACC827D-9C2B-437A-BC42-7F53783C7A1D} = {F6707FDB-5297-4439-9B80-A2393AD82F73}
+		{A2C6CA2A-3CC3-40CF-8041-DFC88EB80740} = {1ACC827D-9C2B-437A-BC42-7F53783C7A1D}
+		{481C3FE5-64ED-4588-B805-6EE67EBD05A3} = {1ACC827D-9C2B-437A-BC42-7F53783C7A1D}
+		{0473F7A1-1F9E-4A5E-BFD3-7157A7F74FF0} = {F6707FDB-5297-4439-9B80-A2393AD82F73}
+		{6ECFF7CC-5A92-4F2F-98D6-27484FE2DAC0} = {0473F7A1-1F9E-4A5E-BFD3-7157A7F74FF0}
+		{90D56965-3A48-42F0-8235-7B170889A9EB} = {6ECFF7CC-5A92-4F2F-98D6-27484FE2DAC0}
+		{8FDC4E1B-344A-4037-B398-D9DF5F5955C8} = {0473F7A1-1F9E-4A5E-BFD3-7157A7F74FF0}
+		{134C0DEA-90BC-4B9A-A976-156E9F0E365C} = {8FDC4E1B-344A-4037-B398-D9DF5F5955C8}
+		{C1378763-E790-4675-B087-B2332E6A4240} = {8FDC4E1B-344A-4037-B398-D9DF5F5955C8}
+		{049C662D-7D7E-4607-8CF3-5B6125F4C6BC} = {5C2DDC4C-FE4C-4739-BAB8-196E7CE19CB3}
+		{01917F45-2996-4E34-86D9-1908D14ED4E6} = {5C2DDC4C-FE4C-4739-BAB8-196E7CE19CB3}
+	EndGlobalSection
+EndGlobal

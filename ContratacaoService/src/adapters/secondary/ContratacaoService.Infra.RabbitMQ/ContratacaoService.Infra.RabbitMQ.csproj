@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>ContratacaoService.Infra.RabbitMQ</AssemblyName>
+    <RootNamespace>ContratacaoService.Infra.RabbitMQ</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="RabbitMQ.Client" Version="6.8.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\core\ContratacaoService.Domain\ContratacaoService.Domain.csproj" />
+    <ProjectReference Include="..\..\..\core\ContratacaoService.Application\ContratacaoService.Application.csproj" />
+    <ProjectReference Include="..\ContratacaoService.Infra.Messaging\ContratacaoService.Infra.Messaging.csproj" />
+  </ItemGroup>
+
+</Project>
