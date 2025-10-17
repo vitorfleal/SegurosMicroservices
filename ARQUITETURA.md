@@ -100,19 +100,22 @@ Cliente → PropostaService API → Application → Domain → Repository → Da
                               PropostaAprovadaEvent
 ```
 
-### 3. Contratação de Proposta
+### 3. Contratação de Proposta (Via Mensageria)
 ```
-Cliente → ContratacaoService API → Application → Domain → Repository → Database
-                                      ↓
-                              RabbitMQ Publisher
-                                      ↓
-                              ContratacaoRealizadaEvent
+Cliente → PropostaService API → RabbitMQ Publisher → ContratacaoService Consumer
+                                      ↓                        ↓
+                              ContratarPropostaCommand    Application → Domain → Repository → Database
+                                      ↓                        ↓
+                              ContratacaoResponse ← RabbitMQ Publisher ← ContratacaoRealizadaEvent
 ```
 
 ### 4. Comunicação Inter-Serviços
 ```
 ContratacaoService → RabbitMQ → PropostaService
 (Verificar Status)    (Command)   (Response)
+
+PropostaService → RabbitMQ → ContratacaoService
+(Contratar)         (Command)   (Response)
 ```
 
 ## 🏛️ Arquitetura Hexagonal
@@ -160,6 +163,8 @@ Para melhor organização e manutenibilidade, os componentes RabbitMQ foram sepa
 ### Comandos (Request-Response)
 - **VerificarStatusPropostaCommand**: Comando para verificar status de uma proposta
 - **StatusPropostaResponse**: Resposta com o status da proposta
+- **ContratarPropostaCommand**: Comando para contratar uma proposta
+- **ContratacaoResponse**: Resposta com o resultado da contratação
 
 ### Filas e Exchanges
 - **Exchange**: `seguros.exchange` (Topic Exchange)
@@ -169,6 +174,8 @@ Para melhor organização e manutenibilidade, os componentes RabbitMQ foram sepa
   - `contratacao.realizada`
   - `proposta.verificar.status`
   - `proposta.status.response`
+  - `proposta.contratar.command`
+  - `contratacao.response`
 
 ## 🎯 Princípios Aplicados
 

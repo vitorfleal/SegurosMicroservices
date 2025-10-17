@@ -39,13 +39,13 @@ docker-compose up -d sqlserver
 
 #### 2. Executar PropostaService
 ```bash
-cd PropostaService-Hexagonal\src\adapters\primary\PropostaService.API
+cd PropostaService\src\adapters\primary\PropostaService.API
 dotnet run
 ```
 
 #### 3. Executar ContratacaoService
 ```bash
-cd ContratacaoService-Hexagonal\src\adapters\primary\ContratacaoService.API
+cd ContratacaoService\src\adapters\primary\ContratacaoService.API
 dotnet run
 ```
 
@@ -64,16 +64,16 @@ dotnet test SegurosMicroservices.sln
 
 ## APIs Disponíveis
 
-### PropostaService (http://localhost:5246)
+### PropostaService (http://localhost:5001)
 - `POST /api/propostas` - Criar proposta
 - `GET /api/propostas` - Listar propostas
 - `GET /api/propostas/{id}` - Obter proposta por ID
 - `PUT /api/propostas/{id}/aprovar` - Aprovar proposta
 - `PUT /api/propostas/{id}/rejeitar` - Rejeitar proposta
+- `POST /api/propostas/{id}/contratar` - Contratar proposta (via mensageria)
 - `GET /swagger` - Documentação Swagger
 
-### ContratacaoService (http://localhost:5247)
-- `POST /api/contratacoes` - Contratar proposta
+### ContratacaoService (http://localhost:5002)
 - `GET /api/contratacoes` - Listar contratações
 - `GET /api/contratacoes/{id}` - Obter contratação por ID
 - `PUT /api/contratacoes/{id}/cancelar` - Cancelar contratação
@@ -85,11 +85,19 @@ dotnet test SegurosMicroservices.sln
 
 ```
 SegurosMicroservices/
-├── PropostaService-Hexagonal/          # Microserviço de Propostas
-├── ContratacaoService-Hexagonal/       # Microserviço de Contratações
-├── Shared.Domain/                      # Value Objects compartilhados
+├── PropostaService/                    # Microserviço de Propostas
+│   ├── src/
+│   │   ├── core/                       # Domain + Application
+│   │   └── adapters/                   # API + Infrastructure
+│   └── tests/                          # Testes unitários
+├── ContratacaoService/                 # Microserviço de Contratações
+│   ├── src/
+│   │   ├── core/                       # Domain + Application
+│   │   └── adapters/                   # API + Infrastructure
+│   └── tests/                          # Testes unitários
 ├── docker-compose.yml                  # Orquestração de containers
 ├── ARQUITETURA.md                      # Diagrama da arquitetura
+├── GUIA-DE-TESTES.md                   # Guia completo de testes
 └── SegurosMicroservices.sln           # Solution principal
 ```
 
@@ -110,4 +118,4 @@ SegurosMicroservices/
 - ✅ **Testes unitários** (98 testes)
 - ✅ **Docker** (Containerização completa)
 - ✅ **APIs REST** (Swagger documentado)
-- ✅ **Comunicação entre microserviços** (HTTP REST)
+- ✅ **Comunicação entre microserviços** (RabbitMQ - 100% mensageria)

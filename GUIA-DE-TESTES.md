@@ -9,7 +9,7 @@ Este documento fornece um guia passo-a-passo para testar o sistema SegurosMicros
 ### Software Necessário
 - **Docker Desktop** (versão 4.0+)
 - **Docker Compose** (versão 2.0+)
-- **PowerShell** (Windows) ou **Terminal** (Linux/Mac)
+- **Postman** (para testes via interface gráfica)
 - **Navegador web** (para acessar Swagger)
 
 ### Verificar Instalações
@@ -84,32 +84,69 @@ docker-compose logs migrations --tail=20
 ### 3. Verificar APIs
 ```bash
 # Testar health check do PropostaService
-Invoke-RestMethod -Uri "http://localhost:5001/health" -Method GET
+curl --location 'http://localhost:5001/api/health'
 
 # Testar health check do ContratacaoService
-Invoke-RestMethod -Uri "http://localhost:5002/health" -Method GET
+curl --location 'http://localhost:5002/api/health'
 ```
+
+## 📱 Como Usar os Comandos curl no Postman
+
+### Importando Requisições curl para o Postman
+
+1. **Copie o comando curl** de qualquer seção abaixo
+2. **Abra o Postman**
+3. **Clique em "Import"** (canto superior esquerdo)
+4. **Selecione "Raw text"**
+5. **Cole o comando curl** na caixa de texto
+6. **Clique em "Continue"** e depois em "Import"
+
+### Exemplo de Importação
+```bash
+# Comando curl que será importado
+curl --location 'http://localhost:5001/api/propostas' \
+--header 'Content-Type: application/json' \
+--data '{
+    "nomeCliente": "João Silva",
+    "cpfCliente": "57992343085",
+    "tipoSeguro": "Auto",
+    "valorPremio": 1500.00
+}'
+```
+
+### Dicas para Postman
+- **Substitua o ID da proposta** nos comandos pelos IDs reais retornados
+- **Use a aba "Tests"** para adicionar validações automáticas
+- **Salve as requisições** em uma collection para reutilização
+- **Configure variáveis** para URLs e IDs dinâmicos
+- **Use a aba "Pre-request Script"** para automatizar a substituição de IDs
+
+### ⚠️ Importante: IDs Dinâmicos
+Os comandos curl abaixo contêm IDs de exemplo. **Sempre substitua pelos IDs reais** retornados pelas operações anteriores:
+
+- **Criar Proposta** → Copie o `id` da resposta
+- **Aprovar Proposta** → Use o `id` da proposta criada
+- **Contratar Proposta** → Use o `id` da proposta aprovada
+- **Consultas** → Use os `id`s das entidades existentes
 
 ## 🧪 Testes Funcionais
 
 ### Cenário 1: Criação de Proposta
 
 #### 1.1 Criar Proposta
+
+**Comando curl (Postman):**
 ```bash
-# Payload para criação de proposta
-$propostaPayload = @{
-    nomeCliente = "João Silva"
-    cpfCliente = "57992343085"
-    tipoSeguro = "Auto"
-    valorPremio = 1500.00
-} | ConvertTo-Json
-
-# Enviar requisição
-$response = Invoke-RestMethod -Uri "http://localhost:5001/api/propostas" -Method POST -ContentType "application/json" -Body $propostaPayload
-
-# Exibir resultado
-$response | ConvertTo-Json -Depth 3
+curl --location 'http://localhost:5001/api/propostas' \
+--header 'Content-Type: application/json' \
+--data '{
+    "nomeCliente": "João Silva",
+    "cpfCliente": "57992343085",
+    "tipoSeguro": "Auto",
+    "valorPremio": 1500.00
+}'
 ```
+
 
 #### 1.2 Validações Esperadas
 - ✅ Status Code: 200 OK
@@ -137,16 +174,12 @@ $response | ConvertTo-Json -Depth 3
 ### Cenário 2: Aprovação de Proposta
 
 #### 2.1 Aprovar Proposta
+
+**Comando curl (Postman):**
 ```bash
-# Usar o ID da proposta criada anteriormente
-$propostaId = "6a83c029-334a-4cd1-b51c-92c1df21129d"
-
-# Aprovar proposta
-$response = Invoke-RestMethod -Uri "http://localhost:5001/api/propostas/$propostaId/aprovar" -Method PUT
-
-# Exibir resultado
-$response | ConvertTo-Json -Depth 3
+curl --location --request PUT 'http://localhost:5001/api/propostas/6a83c029-334a-4cd1-b51c-92c1df21129d/aprovar'
 ```
+
 
 #### 2.2 Validações Esperadas
 - ✅ Status Code: 200 OK
@@ -167,21 +200,16 @@ docker-compose logs contratacao-service --tail=5
 # Deve mostrar: "Proposta aprovada recebida: {ID} - {Numero} - {Nome}"
 ```
 
-### Cenário 3: Contratação de Proposta
+### Cenário 3: Contratação de Proposta (Via Mensageria)
 
 #### 3.1 Contratar Proposta
+
+**Comando curl (Postman):**
 ```bash
-# Payload para contratação
-$contratacaoPayload = @{
-    propostaId = "6a83c029-334a-4cd1-b51c-92c1df21129d"
-} | ConvertTo-Json
-
-# Enviar requisição
-$response = Invoke-RestMethod -Uri "http://localhost:5002/api/contratacoes" -Method POST -ContentType "application/json" -Body $contratacaoPayload
-
-# Exibir resultado
-$response | ConvertTo-Json -Depth 3
+curl --location 'http://localhost:5001/api/propostas/6a83c029-334a-4cd1-b51c-92c1df21129d/contratar' \
+--request POST
 ```
+
 
 #### 3.2 Validações Esperadas
 - ✅ Status Code: 200 OK
@@ -189,87 +217,91 @@ $response | ConvertTo-Json -Depth 3
 - ✅ Número do contrato gerado (formato: CONT-YYYYMMDD-XXXXX)
 - ✅ Status inicial: 0 (Ativo)
 - ✅ Dados do cliente copiados da proposta
-- ✅ Evento RabbitMQ publicado
+- ✅ Comunicação via RabbitMQ (Request-Response)
+- ✅ CorrelationId para rastreamento
 
 #### 3.3 Exemplo de Resposta
 ```json
 {
-  "id": "9371f2bc-9d18-462d-a952-7cc7f9eb84e1",
+  "contratacaoId": "9371f2bc-9d18-462d-a952-7cc7f9eb84e1",
   "propostaId": "6a83c029-334a-4cd1-b51c-92c1df21129d",
   "numeroContrato": "CONT-20251016-AF7E2DFE",
   "dataContratacao": "2025-10-16T17:21:33.3273165Z",
-  "status": 0,
-  "nomeCliente": "João Silva",
-  "cpfCliente": "579.923.430-85",
-  "tipoSeguro": "Auto",
-  "valorPremio": 1500.00
+  "sucesso": true,
+  "erro": null,
+  "correlationId": "15ace54a-9747-4b5f-a627-b162be7c0619"
 }
+```
+
+#### 3.4 Verificar Comunicação RabbitMQ
+```bash
+# Verificar logs do PropostaService
+docker-compose logs proposta-service --tail=5
+
+# Deve mostrar: "Comando de contratação enviado para proposta {ID}"
+
+# Verificar logs do ContratacaoService
+docker-compose logs contratacao-service --tail=5
+
+# Deve mostrar: "Resposta de contratação enviada para proposta {ID}"
 ```
 
 ## 🔍 Testes de Consulta
 
 ### 4.1 Listar Propostas
-```bash
-# Listar todas as propostas
-$propostas = Invoke-RestMethod -Uri "http://localhost:5001/api/propostas" -Method GET
 
-# Exibir resultado
-$propostas | ConvertTo-Json -Depth 3
+**Comando curl (Postman):**
+```bash
+curl --location 'http://localhost:5001/api/propostas'
 ```
+
 
 ### 4.2 Listar Contratações
-```bash
-# Listar todas as contratações
-$contratacoes = Invoke-RestMethod -Uri "http://localhost:5002/api/contratacoes" -Method GET
 
-# Exibir resultado
-$contratacoes | ConvertTo-Json -Depth 3
+**Comando curl (Postman):**
+```bash
+curl --location 'http://localhost:5002/api/contratacoes'
 ```
+
 
 ### 4.3 Obter Proposta por ID
-```bash
-# Obter proposta específica
-$proposta = Invoke-RestMethod -Uri "http://localhost:5001/api/propostas/6a83c029-334a-4cd1-b51c-92c1df21129d" -Method GET
 
-# Exibir resultado
-$proposta | ConvertTo-Json -Depth 3
+**Comando curl (Postman):**
+```bash
+curl --location 'http://localhost:5001/api/propostas/6a83c029-334a-4cd1-b51c-92c1df21129d'
 ```
+
 
 ## 🚨 Testes de Cenários de Erro
 
 ### 5.1 Tentar Contratar Proposta Não Aprovada
+
+**Comando curl (Postman):**
 ```bash
-# Criar nova proposta
-$novaProposta = @{
-    nomeCliente = "Maria Santos"
-    cpfCliente = "12345678901"
-    tipoSeguro = "Vida"
-    valorPremio = 2000.00
-} | ConvertTo-Json
+# Primeiro, criar uma nova proposta
+curl --location 'http://localhost:5001/api/propostas' \
+--header 'Content-Type: application/json' \
+--data '{
+    "nomeCliente": "Maria Santos",
+    "cpfCliente": "12345678901",
+    "tipoSeguro": "Vida",
+    "valorPremio": 2000.00
+}'
 
-$proposta = Invoke-RestMethod -Uri "http://localhost:5001/api/propostas" -Method POST -ContentType "application/json" -Body $novaProposta
-
-# Tentar contratar sem aprovar (deve falhar)
-try {
-    $contratacao = @{
-        propostaId = $proposta.id
-    } | ConvertTo-Json
-    
-    Invoke-RestMethod -Uri "http://localhost:5002/api/contratacoes" -Method POST -ContentType "application/json" -Body $contratacao
-} catch {
-    Write-Host "Erro esperado: $($_.Exception.Message)"
-}
+# Depois, tentar contratar sem aprovar (deve retornar erro 400)
+curl --location 'http://localhost:5001/api/propostas/ID_DA_PROPOSTA_CRIADA_ACIMA/contratar' \
+--request POST
 ```
+
 
 ### 5.2 Tentar Aprovar Proposta Inexistente
+
+**Comando curl (Postman):**
 ```bash
-# Tentar aprovar proposta com ID inválido
-try {
-    Invoke-RestMethod -Uri "http://localhost:5001/api/propostas/00000000-0000-0000-0000-000000000000/aprovar" -Method PUT
-} catch {
-    Write-Host "Erro esperado: $($_.Exception.Message)"
-}
+# Tentar aprovar proposta com ID inválido (deve retornar erro 404)
+curl --location --request PUT 'http://localhost:5001/api/propostas/00000000-0000-0000-0000-000000000000/aprovar'
 ```
+
 
 ## 📊 Validações de Persistência
 
@@ -292,8 +324,8 @@ exit
 ```bash
 # Acessar RabbitMQ Management no navegador
 # URL: http://localhost:15672
-# Usuário: guest
-# Senha: guest
+# Usuário: admin
+# Senha: admin123
 
 # Verificar:
 # - Exchange: seguros.exchange
@@ -344,12 +376,11 @@ docker-compose logs proposta-service | grep "Resposta enviada"
 }
 ```
 
-### Contratações
+### Contratações (Via Mensageria)
 ```json
-// Contratação básica
-{
-  "propostaId": "6a83c029-334a-4cd1-b51c-92c1df21129d"
-}
+// Contratação via endpoint do PropostaService
+// POST /api/propostas/{id}/contratar
+// Não requer body - o ID da proposta é passado na URL
 ```
 
 ## 🎯 Checklist de Validação
@@ -380,60 +411,39 @@ docker-compose logs proposta-service | grep "Resposta enviada"
 - [ ] Timestamps preenchidos
 - [ ] Status atualizados
 
-## 🚀 Script de Teste Automatizado
+## 🚀 Teste Automatizado com Postman
 
-### PowerShell Script Completo
-```powershell
-# Script de teste automatizado
-Write-Host "🧪 Iniciando testes do SegurosMicroservices..." -ForegroundColor Green
+### Collection do Postman
+Para facilitar os testes, você pode criar uma collection no Postman com as seguintes requisições:
 
-# 1. Verificar infraestrutura
-Write-Host "1. Verificando infraestrutura..." -ForegroundColor Yellow
-docker-compose ps
+1. **Criar Proposta** - POST `/api/propostas`
+2. **Aprovar Proposta** - PUT `/api/propostas/{id}/aprovar`
+3. **Contratar Proposta** - POST `/api/propostas/{id}/contratar`
+4. **Listar Propostas** - GET `/api/propostas`
+5. **Listar Contratações** - GET `/api/contratacoes`
 
-# 2. Criar proposta
-Write-Host "2. Criando proposta..." -ForegroundColor Yellow
-$proposta = @{
-    nomeCliente = "João Silva"
-    cpfCliente = "57992343085"
-    tipoSeguro = "Auto"
-    valorPremio = 1500.00
-} | ConvertTo-Json
+### Configuração de Variáveis
+Configure as seguintes variáveis na collection:
+- `base_url_proposta`: `http://localhost:5001`
+- `base_url_contratacao`: `http://localhost:5002`
+- `proposta_id`: (será preenchido automaticamente)
 
-$propostaResponse = Invoke-RestMethod -Uri "http://localhost:5001/api/propostas" -Method POST -ContentType "application/json" -Body $proposta
-Write-Host "✅ Proposta criada: $($propostaResponse.id)" -ForegroundColor Green
-
-# 3. Aprovar proposta
-Write-Host "3. Aprovando proposta..." -ForegroundColor Yellow
-$aprovarResponse = Invoke-RestMethod -Uri "http://localhost:5001/api/propostas/$($propostaResponse.id)/aprovar" -Method PUT
-Write-Host "✅ Proposta aprovada: Status $($aprovarResponse.status)" -ForegroundColor Green
-
-# 4. Contratar proposta
-Write-Host "4. Contratando proposta..." -ForegroundColor Yellow
-$contratacao = @{
-    propostaId = $propostaResponse.id
-} | ConvertTo-Json
-
-$contratacaoResponse = Invoke-RestMethod -Uri "http://localhost:5002/api/contratacoes" -Method POST -ContentType "application/json" -Body $contratacao
-Write-Host "✅ Contrato criado: $($contratacaoResponse.id)" -ForegroundColor Green
-
-# 5. Verificar dados
-Write-Host "5. Verificando dados..." -ForegroundColor Yellow
-$propostas = Invoke-RestMethod -Uri "http://localhost:5001/api/propostas" -Method GET
-$contratacoes = Invoke-RestMethod -Uri "http://localhost:5002/api/contratacoes" -Method GET
-
-Write-Host "📊 Propostas: $($propostas.Count)" -ForegroundColor Cyan
-Write-Host "📊 Contratos: $($contratacoes.Count)" -ForegroundColor Cyan
-
-Write-Host "🎉 Todos os testes concluídos com sucesso!" -ForegroundColor Green
+### Scripts de Teste
+Use a aba "Tests" para adicionar validações automáticas:
+```javascript
+// Salvar ID da proposta criada
+if (pm.response.code === 200) {
+    const response = pm.response.json();
+    pm.collectionVariables.set("proposta_id", response.id);
+}
 ```
 
 ## 📚 Recursos Adicionais
 
 ### URLs Importantes
-- **PropostaService Swagger**: http://localhost:5001/swagger
-- **ContratacaoService Swagger**: http://localhost:5002/swagger
-- **RabbitMQ Management**: http://localhost:15672 (guest/guest)
+- **PropostaService Swagger**: http://localhost:5001/api/swagger
+- **ContratacaoService Swagger**: http://localhost:5002/api/swagger
+- **RabbitMQ Management**: http://localhost:15672 (admin/admin123)
 
 ### Comandos Úteis
 ```bash

@@ -16,29 +16,6 @@ public class ContratacoesController : ControllerBase
     }
 
     /// <summary>
-    /// Contratar uma proposta aprovada
-    /// </summary>
-    [HttpPost]
-    [ProducesResponseType(typeof(ContratacaoResponse), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<ContratacaoResponse>> ContratarProposta([FromBody] ContratarPropostaRequest request)
-    {
-        try
-        {
-            var contratacao = await _contratacaoService.ContratarPropostaAsync(request);
-            return CreatedAtAction(nameof(ObterContratacao), new { id = contratacao.Id }, contratacao);
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
-        catch (InvalidOperationException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
-    }
-
-    /// <summary>
     /// Listar todas as contratações
     /// </summary>
     [HttpGet]

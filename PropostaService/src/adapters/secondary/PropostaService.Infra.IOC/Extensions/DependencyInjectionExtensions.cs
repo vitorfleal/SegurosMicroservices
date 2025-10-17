@@ -23,6 +23,7 @@ public static class DependencyInjectionExtensions
 
         // Message Services
         services.AddSingleton<IMessagePublisher, RabbitMQMessagePublisher>();
+        services.AddSingleton<RabbitMQContratacaoCommandPublisher>();
         services.AddHostedService<RabbitMQCommandConsumer>();
 
         // Services

@@ -3,44 +3,38 @@ using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.DependencyInjection;
 using PropostaService.Application.Interfaces;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace PropostaService.Infra.RabbitMQ.Services;
 
 public class RabbitMQCommandConsumer : BackgroundService
 {
-    private readonly IConnection _connection;
-    private readonly IModel _channel;
+    private IConnection? _connection;
+    private IModel? _channel;
     private readonly ILogger<RabbitMQCommandConsumer> _logger;
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly IConfiguration _configuration;
 
     public RabbitMQCommandConsumer(IConfiguration configuration, ILogger<RabbitMQCommandConsumer> logger, IServiceScopeFactory scopeFactory)
     {
         _logger = logger;
         _scopeFactory = scopeFactory;
-        
-        var factory = new ConnectionFactory
-        {
-            HostName = configuration["RabbitMQ:HostName"],
-            Port = int.Parse(configuration["RabbitMQ:Port"] ?? "5672"),
-            UserName = configuration["RabbitMQ:UserName"],
-            Password = configuration["RabbitMQ:Password"]
-        };
-
-        _connection = factory.CreateConnection();
-        _channel = _connection.CreateModel();
-
-        _channel.QueueDeclare(queue: "proposta.status.request", durable: true, exclusive: false, autoDelete: false, arguments: null);
-        _channel.QueueDeclare(queue: "proposta.status.response", durable: true, exclusive: false, autoDelete: false, arguments: null);
+        _configuration = configuration;
         
         _logger.LogInformation("RabbitMQ Command Consumer inicializado");
     }
 
-    protected override Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        // Aguardar RabbitMQ estar disponível
+        await WaitForRabbitMQ(stoppingToken);
+        
+        // Conectar ao RabbitMQ
+        await ConnectToRabbitMQ();
+        
         stoppingToken.ThrowIfCancellationRequested();
 
         var consumer = new EventingBasicConsumer(_channel);
@@ -89,22 +83,75 @@ public class RabbitMQCommandConsumer : BackgroundService
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Erro ao processar comando: {Message}", message);
-                
-                // Enviar resposta de erro
-                var errorResponse = new { Error = "Erro interno do servidor", CorrelationId = props.CorrelationId };
-                var errorJson = JsonSerializer.Serialize(errorResponse);
-                var errorBody = Encoding.UTF8.GetBytes(errorJson);
-                _channel.BasicPublish(exchange: "", routingKey: props.ReplyTo, basicProperties: replyProps, body: errorBody);
             }
-            finally
-            {
-                _channel.BasicAck(ea.DeliveryTag, false);
-            }
+
+            _channel.BasicAck(ea.DeliveryTag, false);
         };
 
         _channel.BasicConsume(queue: "proposta.status.request", autoAck: false, consumer: consumer);
 
-        return Task.CompletedTask;
+        // Manter o serviço rodando
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            await Task.Delay(1000, stoppingToken);
+        }
+    }
+
+    private async Task WaitForRabbitMQ(CancellationToken cancellationToken)
+    {
+        var maxRetries = 30;
+        var retryCount = 0;
+        
+        while (retryCount < maxRetries && !cancellationToken.IsCancellationRequested)
+        {
+            try
+            {
+                var factory = new ConnectionFactory
+                {
+                    HostName = _configuration["RabbitMQ:HostName"],
+                    Port = int.Parse(_configuration["RabbitMQ:Port"] ?? "5672"),
+                    UserName = _configuration["RabbitMQ:UserName"],
+                    Password = _configuration["RabbitMQ:Password"]
+                };
+
+                using var testConnection = factory.CreateConnection();
+                _logger.LogInformation("RabbitMQ está disponível");
+                return;
+            }
+            catch (Exception ex)
+            {
+                retryCount++;
+                _logger.LogWarning("Tentativa {RetryCount}/{MaxRetries} - RabbitMQ não disponível: {Error}", 
+                    retryCount, maxRetries, ex.Message);
+                
+                if (retryCount < maxRetries)
+                {
+                    await Task.Delay(2000, cancellationToken);
+                }
+            }
+        }
+        
+        throw new InvalidOperationException("Não foi possível conectar ao RabbitMQ após várias tentativas");
+    }
+
+    private async Task ConnectToRabbitMQ()
+    {
+        var factory = new ConnectionFactory
+        {
+            HostName = _configuration["RabbitMQ:HostName"],
+            Port = int.Parse(_configuration["RabbitMQ:Port"] ?? "5672"),
+            UserName = _configuration["RabbitMQ:UserName"],
+            Password = _configuration["RabbitMQ:Password"]
+        };
+
+        _connection = factory.CreateConnection();
+        _channel = _connection.CreateModel();
+
+        // Declarar filas
+        _channel.QueueDeclare(queue: "proposta.status.request", durable: true, exclusive: false, autoDelete: false, arguments: null);
+        _channel.QueueDeclare(queue: "proposta.status.response", durable: true, exclusive: false, autoDelete: false, arguments: null);
+        
+        _logger.LogInformation("Conectado ao RabbitMQ com sucesso");
     }
 
     public override void Dispose()
